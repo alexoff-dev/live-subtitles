@@ -1,6 +1,6 @@
 {
   "name": "live-subtitles",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
   "description": "Chrome extension: live subtitles for any video tab, translated to Bulgarian.",

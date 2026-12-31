@@ -91,6 +91,13 @@
     line.timer = setTimeout(() => drop(id), final ? Math.min(9000, 2500 + main.length * 60) : 8000);
   }
 
+  /** With matched subtitles, sync.js decides when each one appears and disappears. */
+  function line(caption) {
+    if (!caption) { for (const id of [...lines.keys()]) drop(id); return; }
+    draw({ ...caption, id: caption.start, final: true });
+    clearTimeout(lines.get(caption.start).timer);
+  }
+
   function setStatus(text) {
     status.textContent = text;
     status.hidden = !text;
@@ -118,6 +125,7 @@
   function onMessage(message) {
     if (message.target !== 'overlay') return;
     if (message.type === 'caption') caption(message.caption);
+    if (message.type === 'line') line(message.caption);
     if (message.type === 'status') setStatus(message.text);
     if (message.type === 'settings') { settings = message.settings; while (!settings.keepPrevious && lines.size > 1) drop(lines.keys().next().value); box.style.setProperty('--size', `${settings.fontSize}px`); }
     if (message.type === 'remove') remove();

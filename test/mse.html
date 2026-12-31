@@ -1,0 +1,18 @@
+<!doctype html><title>Streaming player</title><body style="margin:0;background:#222"><video id="v" controls autoplay style="width:100vw;height:90vh"></video>
+<script>
+// Loads sound and picture in small pieces, like YouTube does.
+const name = new URLSearchParams(location.search).get('v').replace('.webm', '');
+const media = new MediaSource();
+v.src = URL.createObjectURL(media);
+media.onsourceopen = () => { for (const [kind, type] of [['audio', 'audio/webm; codecs="opus"'], ['video', 'video/webm; codecs="vp8"']]) feed(kind, type); };
+async function feed(kind, type) {
+  const buffer = media.addSourceBuffer(type);
+  const data = new Uint8Array(await (await fetch(`${name}.${kind}.webm`)).arrayBuffer());
+  const size = Math.ceil(data.length / 60);
+  for (let at = 0; at < data.length; at += size) {
+    while (buffer.buffered.length && buffer.buffered.end(0) - v.currentTime > 25) await new Promise((r) => setTimeout(r, 200));
+    buffer.appendBuffer(data.subarray(at, at + size));
+    await new Promise((r) => { buffer.onupdateend = r; });
+  }
+}
+</script>

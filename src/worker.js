@@ -33,6 +33,7 @@ const LEVELS = [
 const startLevel = ({ device, model }) => (device === 'pi' ? { base: 1, small: 2 } : { base: 2, small: 3 })[model];
 const VAD = ['onnx-community/silero-vad', 'e71cae966052b992a7eca6b17738916ce0eca4ec'];
 const MAX_WAITING_SECONDS = 5;
+const MAX_WAITING_AHEAD = 15; // when the sound comes ahead of the picture, there is time
 
 let lastStatus;
 const status = (text) => { if (text !== lastStatus) postMessage({ type: 'status', text: lastStatus = text }); };
@@ -46,7 +47,7 @@ let level;                 // index into LEVELS
 
 const incoming = [];       // sound frames not looked at yet
 const phrases = [];        // finished phrases waiting to be written down
-const segmenter = new Segmenter();
+let segmenter = new Segmenter();
 let vadState = new Tensor('float32', new Float32Array(2 * 128), [2, 1, 128]);
 const RATE = new Tensor('int64', new BigInt64Array([16000n]), []);
 
@@ -124,7 +125,7 @@ async function prepare() {
   const starting = !written;
   if (!quiet) status('Loading the speech model…');
   await Promise.all(missing);
-  if (starting) incoming.length = phrases.length = 0; // sound from while the model loaded is old news
+  if (starting && !settings.synced) incoming.length = phrases.length = 0; // sound from while the model loaded is old news
   if (!quiet) status('Listening…');
 }
 
@@ -200,11 +201,21 @@ async function transcribe(audio) {
   return { language, text: clean(text) };
 }
 
-async function hear({ frame, at }) {
+/** Tells how far into the video the subtitles are complete. Only used when the sound comes ahead of the picture. */
+let reported = 0;
+function report(time) {
+  if (phrases.length || Math.abs(time - reported) < 0.5) return;
+  postMessage({ type: 'ready', time: reported = time });
+}
+
+async function hear({ frame, at, time, rate = 1 }) {
+  segmenter.speed = rate;
+  frame.time = time;
   const { output, stateN } = await vad({ input: new Tensor('float32', frame, [1, 512]), sr: RATE, state: vadState });
   vadState = stateN;
   const done = segmenter.push(frame, output.data[0]);
   if (done) phrases.push({ ...done, at });
+  if (time != null) report(segmenter.current?.frames[0].time ?? time);
 }
 
 async function writeDown(phrase, final) {
@@ -216,15 +227,16 @@ async function writeDown(phrase, final) {
   // ms: time to write it down. late: time since the phrase ended, waiting included.
   if (!text) return;
   written++;
-  postMessage({ type: 'caption', id: phrase.id, text, language, sure: settings.spoken !== 'auto' || !!detected?.sure, final, ms: Math.round(cost), late: final ? Math.round(performance.now() - phrase.at) : undefined });
+  postMessage({ type: 'caption', id: phrase.id, text, language, sure: settings.spoken !== 'auto' || !!detected?.sure, final, ms: Math.round(cost), late: final ? Math.round(performance.now() - phrase.at) : undefined, start: phrase.frames[0].time + 0.15, end: phrase.frames.at(-1).time });
 }
 
 // Skip to the newest phrase when too many wait, so subtitles never fall far behind.
 let strain = 0;
 function catchUp() {
   let waiting = phrases.reduce((sum, p) => sum + seconds(p), 0);
-  if (phrases.length < 2 || waiting <= MAX_WAITING_SECONDS) return;
-  while (phrases.length > 1 && waiting > MAX_WAITING_SECONDS) waiting -= seconds(phrases.shift());
+  const most = settings.synced ? MAX_WAITING_AHEAD : MAX_WAITING_SECONDS;
+  if (phrases.length < 2 || waiting <= most) return;
+  while (phrases.length > 1 && waiting > most) waiting -= seconds(phrases.shift());
   strain++;
   stepDown();
 }
@@ -249,7 +261,7 @@ async function run() {
       // Show an early guess while someone is still talking. Slower computers guess less often.
       const now = segmenter.current;
       const already = guess.id === now?.id ? guess.length : 0;
-      if (now && cost < 3000 && now.frames.length - already > Math.max(38, (cost * 2) / 32)) {
+      if (now && !settings.synced && cost < 3000 && now.frames.length - already > Math.max(38, (cost * 2) / 32)) {
         guess = { id: now.id, length: now.frames.length };
         await writeDown({ id: now.id, frames: [...now.frames] }, false);
       } else await new Promise((resolve) => { wake = resolve; });
@@ -262,7 +274,8 @@ async function run() {
 
 let wake = () => {};
 self.onmessage = ({ data }) => {
-  if (data.type === 'audio') { incoming.push({ frame: data.frame, at: performance.now() }); wake(); }
+  if (data.type === 'audio') { incoming.push({ frame: data.frame, at: performance.now(), time: data.time, rate: data.rate }); wake(); }
+  if (data.type === 'reset') { incoming.length = phrases.length = 0; segmenter = new Segmenter(); guess = { id: 0, length: 0 }; }
   if (data.type === 'settings') {
     if (data.settings.spoken !== settings.spoken) detected = null;
     settings = data.settings;

@@ -28,11 +28,20 @@ Drag the subtitles up or down to move them. Click the button again to stop.
 
 **Tips**
 
+- Turn on **Match subtitles to the speech** to show each subtitle at the moment it is spoken. See below.
 - **Computer** is chosen for you: PC or Mac, or Raspberry Pi. The Raspberry Pi setup is lighter and starts sooner. Keep **Accuracy** on Faster there.
 - Turn on **Keep previous phrase** to see the last two phrases at once.
 - Choose the video language instead of "Detect automatically" when you know it. It is faster and more reliable.
 - **Better** accuracy uses a larger model (about 250 MB, or 590 MB with a graphics card). Use it on a computer with a good graphics card.
 - For video languages other than English, a larger speech model (77 MB, or 206 MB with a graphics card) and another translation file download by themselves. Until it is ready, the subtitles stay in the original language.
+
+## Match subtitles to the speech
+
+Normally a subtitle comes a few seconds after the words. With this option, the extension reads the sound that the player has already loaded, prepares the subtitles about 12 seconds ahead, and shows them on time.
+
+- Chrome asks for access to all websites, because the extension has to be in the page before the player starts, also when the player comes from another site. Reload the video page once after you turn it on.
+- The video waits a few seconds at the start and after a skip, while the first subtitles are prepared. Press play if you do not want to wait.
+- It works with players that stream in small pieces and keep the sound separate from the picture. On other players, and with protected sound, subtitles come the normal way.
 
 ## Speed
 

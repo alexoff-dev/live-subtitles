@@ -17,6 +17,12 @@ test('a short phrase waits for the rest of its sentence', () => {
   assert.deepEqual([...feed(s, 25, 0.9), ...feed(s, 20, 0), ...feed(s, 40, 0.9)], []);
   assert.equal(feed(s, 30, 0).length, 1);
 });
+test('faster sound needs shorter pauses', () => {
+  const s = new Segmenter();
+  s.speed = 2;
+  feed(s, 40, 0.9);
+  assert.equal(feed(s, 9, 0).length, 1);
+});
 test('a click is ignored', () => { const s = new Segmenter(); feed(s, 2, 0.9); assert.deepEqual(feed(s, 40, 0), []); });
 test('long speech is cut at the quietest moment with nothing lost', () => {
   const s = new Segmenter();

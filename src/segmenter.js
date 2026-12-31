@@ -14,6 +14,8 @@ const MAX = frames(6000);
 const CUT_WINDOW = frames(2000);
 
 export class Segmenter {
+  /** How fast the sound plays. Pauses and phrases are this much shorter then. */
+  speed = 1;
   #id = 0;
   #lead = [];
   #current = null;
@@ -37,18 +39,18 @@ export class Segmenter {
     now.probabilities.push(probability);
     if (probability >= CONTINUE) { now.silent = 0; now.spoken++; } else now.silent++;
 
-    if (now.silent >= (now.spoken < SHORT ? SHORT_SILENCE : SILENCE)) {
+    if (now.silent * this.speed >= (now.spoken * this.speed < SHORT ? SHORT_SILENCE : SILENCE)) {
       this.#current = null;
       return now.spoken >= MIN_SPEECH ? { id: now.id, frames: now.frames } : null;
     }
-    if (now.frames.length >= MAX) return this.#cut(now);
+    if (now.frames.length * this.speed >= MAX) return this.#cut(now);
     return null;
   }
 
   // Nobody paused for a long time: cut at the quietest recent moment and carry the rest over.
   #cut(now) {
     let at = now.frames.length - 1;
-    for (let i = now.frames.length - 1; i >= now.frames.length - CUT_WINDOW; i--) {
+    for (let i = now.frames.length - 1; i >= now.frames.length - CUT_WINDOW / this.speed; i--) {
       if (now.probabilities[i] < now.probabilities[at]) at = i;
     }
     this.#current = {

@@ -8,11 +8,15 @@ export async function getSettings() {
   return { ...DEFAULTS, device: settings?.device ?? await guessDevice(), ...settings };
 }
 
+/** Reading sound ahead of the picture needs access to the page and to players embedded from other sites. */
+export const SYNC_ACCESS = { origins: ['<all_urls>'] };
+
 export const DEFAULTS = {
   spoken: 'auto',
   target: 'bg',        // '' = no translation
   showOriginal: false,
   keepPrevious: false,
+  sync: false,         // needs the optional permission below
   model: 'base',
   fontSize: 28,
 };

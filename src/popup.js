@@ -1,4 +1,4 @@
-import { getSettings, LANGUAGES } from './shared.js';
+import { getSettings, LANGUAGES, SYNC_ACCESS } from './shared.js';
 
 const $ = (id) => document.getElementById(id);
 const send = (message) => chrome.runtime.sendMessage({ target: 'background', ...message });
@@ -21,6 +21,19 @@ for (const id of ['spoken', 'target', 'device', 'model', 'fontSize', 'showOrigin
     send({ type: 'settings', settings });
   });
 }
+
+// Chrome asks for access to web pages here, and may close this popup while it asks. background.js does the rest.
+$('sync').checked = settings.sync && await chrome.permissions.contains(SYNC_ACCESS);
+$('sync').addEventListener('change', async () => {
+  settings.sync = $('sync').checked;
+  const allowed = settings.sync ? chrome.permissions.request(SYNC_ACCESS) : null;
+  await send({ type: 'settings', settings });
+  if (settings.sync && !(await allowed)) {
+    $('sync').checked = settings.sync = false;
+    await send({ type: 'settings', settings });
+  }
+  $('syncHint').hidden = !settings.sync;
+});
 
 let state = {};
 function render(next = {}) {
