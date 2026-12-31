@@ -1,4 +1,4 @@
-import { DEFAULTS, LANGUAGES, languageName } from './shared.js';
+import { DEFAULTS, LANGUAGES } from './shared.js';
 
 const $ = (id) => document.getElementById(id);
 const send = (message) => chrome.runtime.sendMessage({ target: 'background', ...message });
@@ -12,7 +12,7 @@ $('spoken').append(new Option('Detect automatically', 'auto'), ...names.map(([co
 $('target').append(new Option('Do not translate', ''), new Option('Bulgarian', 'bg'),
   ...names.filter(([code]) => code !== 'bg').map(([code, name]) => new Option(name, code)));
 
-for (const id of ['spoken', 'target', 'model', 'fontSize', 'showOriginal']) {
+for (const id of ['spoken', 'target', 'model', 'fontSize', 'showOriginal', 'keepPrevious']) {
   const input = $(id);
   const key = input.type === 'checkbox' ? 'checked' : 'value';
   input[key] = settings[id];
@@ -22,29 +22,13 @@ for (const id of ['spoken', 'target', 'model', 'fontSize', 'showOriginal']) {
   });
 }
 
-// Chrome only downloads a translation pack in answer to a click.
-async function getPack({ from, to }) {
-  if (!('Translator' in self)) return;
-  const options = { sourceLanguage: from, targetLanguage: to };
-  const availability = await Translator.availability(options);
-  if (availability === 'available' || availability === 'unavailable') return;
-  show($('status'), 'Downloading the translation pack…');
-  const translator = await Translator.create({
-    ...options,
-    monitor: (m) => m.addEventListener('downloadprogress', (e) => show($('status'), `Downloading the translation pack… ${Math.round(e.loaded * 100)}%`)),
-  });
-  translator.destroy();
-}
-
 let state = {};
 function render(next = {}) {
   state = next;
   $('toggle').textContent = state.running ? 'Stop subtitles' : 'Start subtitles';
   $('toggle').classList.toggle('stop', !!state.running);
-  show($('status'), state.running ? (state.tabId === tab?.id ? state.status : 'Running in another tab.') : '');
+  show($('status'), state.running ? (state.tabId === tab?.id ? [state.status, state.note].filter(Boolean).join(' ') : 'Running in another tab.') : '');
   show($('error'), state.error ?? '');
-  const pack = state.needsPack;
-  show($('pack'), pack ? `Download ${languageName(pack.from)} to ${languageName(pack.to)} translation` : '');
 }
 
 $('toggle').onclick = async () => {
@@ -52,22 +36,10 @@ $('toggle').onclick = async () => {
   try {
     if (state.running) await send({ type: 'stop' });
     else {
-      const from = settings.spoken === 'auto' ? 'en' : settings.spoken;
-      const pack = settings.target && settings.target !== from
-        ? getPack({ from, to: settings.target }).then(() => send({ type: 'pack-ready' }))
-        : null;
       const reply = await send({ type: 'start', tabId: tab.id });
       if (reply?.error) show($('error'), reply.error);
-      await pack?.catch((e) => show($('error'), `The translation pack did not download: ${e.message}`));
     }
   } finally { $('toggle').disabled = false; }
-};
-
-$('pack').onclick = async () => {
-  $('pack').disabled = true;
-  try { await getPack(state.needsPack); await send({ type: 'pack-ready' }); }
-  catch (e) { show($('error'), `The translation pack did not download: ${e.message}`); }
-  finally { $('pack').disabled = false; }
 };
 
 chrome.storage.session.onChanged.addListener((changes) => { if (changes.state) render(changes.state.newValue); });

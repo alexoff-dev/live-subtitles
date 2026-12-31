@@ -9,7 +9,6 @@
   button{width:100%;padding:10px;font:600 14px system-ui,sans-serif;border:0;border-radius:8px;background:#0b6e4f;color:#fff;cursor:pointer}
   button:disabled{opacity:.6;cursor:default}
   button.stop{background:#a3312a}
-  #pack{margin-top:8px;background:#1f5fa8}
   p{margin:10px 0 0;font-size:13px}
   #error{color:light-dark(#a3312a,#ff9c94)}
   hr{border:0;border-top:1px solid var(--line);margin:14px 0}
@@ -17,14 +16,14 @@
 </style>
 <h1>Live Subtitles</h1>
 <button id="toggle">Start subtitles</button>
-<button id="pack" hidden></button>
 <p id="status" role="status" hidden></p>
 <p id="error" role="alert" hidden></p>
 <hr>
 <label>Video language <select id="spoken"></select></label>
 <label>Translate to <select id="target"></select></label>
 <label>Also show original <input type="checkbox" id="showOriginal"></label>
+<label>Keep previous phrase <input type="checkbox" id="keepPrevious"></label>
 <label>Accuracy <select id="model"><option value="base">Faster</option><option value="small">Better, needs a good PC</option></select></label>
 <label>Text size <input type="range" id="fontSize" min="16" max="56" step="2"></label>
-<p class="hint">The sound stays on this computer. The first start downloads a speech model.</p>
+<p class="hint">The sound stays on this computer. The first start downloads the speech and translation models.</p>
 <script type="module" src="popup.js"></script></html>

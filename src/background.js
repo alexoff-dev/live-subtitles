@@ -1,6 +1,6 @@
-import { DEFAULTS, languageName } from './shared.js';
+import { DEFAULTS } from './shared.js';
 
-const IDLE = { running: false, tabId: null, status: '', error: '', needsPack: null };
+const IDLE = { running: false, tabId: null, status: '', note: '', error: '' };
 const getState = async () => ({ ...IDLE, ...(await chrome.storage.session.get('state')).state });
 // Status updates arrive in bursts; apply them one at a time so none is lost.
 let writes = Promise.resolve();
@@ -64,16 +64,11 @@ async function handle(message) {
       await toTab(tabId, { type: 'settings', settings: message.settings });
       return chrome.runtime.sendMessage({ target: 'offscreen', type: 'settings', settings: message.settings });
     }
-    case 'pack-ready': {
-      await setState({ needsPack: null });
-      if ((await getState()).running) await chrome.runtime.sendMessage({ target: 'offscreen', type: 'pack-ready' });
-      return;
-    }
     // From the offscreen document:
     case 'state': {
-      const { status, needsPack, error } = message.patch;
+      const { status, error } = message.patch;
       await setState(message.patch);
-      const note = needsPack ? `To translate from ${languageName(needsPack.from)}, click the Live Subtitles button and download the translation.` : error || status;
+      const note = error || message.patch.note || status;
       if (note) await toTab((await getState()).tabId, { type: 'status', text: note });
       return;
     }

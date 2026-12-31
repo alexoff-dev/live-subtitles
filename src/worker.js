@@ -130,15 +130,15 @@ async function findLanguage(heard, length) {
 
 const decode = ({ tokenizer }, output) => tokenizer.batch_decode(output, { skip_special_tokens: true })[0];
 
-// The token limits stop runaway repeats.
+// The token limits and the repeat limit stop the models from looping on unclear sound.
 async function withWhisper(heard, length, language) {
   const max_new_tokens = Math.min(200, Math.ceil(16 + length * 14));
-  return decode(whisper, await whisper.model.generate({ ...heard, language, task: 'transcribe', max_new_tokens }));
+  return decode(whisper, await whisper.model.generate({ ...heard, language, task: 'transcribe', max_new_tokens, no_repeat_ngram_size: 6 }));
 }
 
 async function withMoonshine(audio, length) {
   const inputs = await moonshine.processor(audio);
-  return decode(moonshine, await moonshine.model.generate({ ...inputs, max_new_tokens: Math.ceil(8 + length * 7) }));
+  return decode(moonshine, await moonshine.model.generate({ ...inputs, max_new_tokens: Math.ceil(8 + length * 7), no_repeat_ngram_size: 6 }));
 }
 
 async function transcribe(audio) {

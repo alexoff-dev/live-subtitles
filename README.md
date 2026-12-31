@@ -4,7 +4,7 @@ A free Chrome extension that listens to the video in your tab, writes live subti
 
 - Works on YouTube and most other sites, in fullscreen, and in players embedded from another site.
 - Speech is recognised on your own computer. The sound is never uploaded, and there is no account or time limit.
-- Translation uses the translator built into Chrome, which also runs on your computer.
+- Translation also runs on your computer, with the offline translator that Firefox uses.
 
 ## Install
 
@@ -22,15 +22,16 @@ To update, replace the files in that folder with the new ones and press the relo
 
 1. Open a video and play it.
 2. Click the green Live Subtitles button, or press Alt+Shift+S, then **Start subtitles**.
-3. The first start downloads the speech model (about 140 MB, or about 270 MB with a graphics card) and the translation pack. Later starts take seconds.
+3. The first start downloads the speech model (about 140 MB, or about 270 MB with a graphics card) and the translation (about 25 MB for English to Bulgarian). Later starts take seconds.
 
 Drag the subtitles up or down to move them. Click the button again to stop.
 
 **Tips**
 
+- Turn on **Keep previous phrase** to see the last two phrases at once.
 - Choose the video language instead of "Detect automatically" when you know it. It is faster and more reliable, and choosing English makes the download much smaller.
 - **Better** accuracy uses a larger model (about 250 MB, or 590 MB with a graphics card). Use it on a computer with a good graphics card.
-- If a video is in a language that needs another translation pack, the extension tells you. Open its button and click the blue download button.
+- For other video languages, another translation file downloads by itself. Until it is ready, the subtitles stay in the original language.
 
 ## Speed
 
@@ -41,13 +42,14 @@ Time from the end of a phrase to its subtitle, measured with **Faster** accuracy
 | English | 0.2 to 1.5 seconds |
 | French | 2 to 3.5 seconds |
 
-The first phrase takes longer. For English, an early version of the line also appears while the person is still talking. Speed on a graphics card has not been measured yet.
+The first phrase takes longer. For English, an early version of the line also appears while the person is still talking. Translating a line to Bulgarian adds less than 0.2 seconds, except for the first line. Speed on a graphics card has not been measured yet.
 
 ## Limits
 
 - Expect mistakes, mostly with loud music, several people talking at once, and names.
 - Some paid services protect their sound, so there may be nothing to hear.
 - Mute the computer, not the player: a muted player gives the extension silence.
+- Croatian speech can be written down but not translated.
 - If the tab moves to another site, press Start again.
 
 ## Build it yourself
@@ -60,4 +62,4 @@ npm test
 
 `test/run.sh <video.webm> [seconds] [settings JSON]` runs the extension in a real Chrome on Linux. Put the video in `test/`.
 
-Speech models, downloaded from Hugging Face on first use: [Moonshine base](https://huggingface.co/onnx-community/moonshine-base-ONNX) for English, [Whisper](https://huggingface.co/onnx-community/whisper-base) for other languages, and [Silero VAD](https://huggingface.co/onnx-community/silero-vad) to find speech. They run with [Transformers.js](https://github.com/huggingface/transformers.js) and [ONNX Runtime](https://github.com/microsoft/onnxruntime).
+Speech models, downloaded from Hugging Face on first use: [Moonshine base](https://huggingface.co/onnx-community/moonshine-base-ONNX) for English, [Whisper](https://huggingface.co/onnx-community/whisper-base) for other languages, and [Silero VAD](https://huggingface.co/onnx-community/silero-vad) to find speech. Translation uses Mozilla's [Firefox translation models](https://github.com/mozilla/translations) and the [Bergamot translator](https://github.com/browsermt/bergamot-translator) (MPL-2.0). The speech models run with [Transformers.js](https://github.com/huggingface/transformers.js) and [ONNX Runtime](https://github.com/microsoft/onnxruntime).

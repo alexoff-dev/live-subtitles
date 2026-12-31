@@ -2,6 +2,7 @@ export const DEFAULTS = {
   spoken: 'auto',
   target: 'bg',        // '' = no translation
   showOriginal: false,
+  keepPrevious: false,
   model: 'base',
   fontSize: 28,
 };

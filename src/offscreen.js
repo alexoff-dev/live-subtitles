@@ -1,34 +1,25 @@
 import { languageName } from './shared.js';
+import { isReady, load, translate } from './translator.js';
 
 const send = (message) => chrome.runtime.sendMessage({ target: 'background', ...message }).catch(() => {});
 const setState = (patch) => send({ type: 'state', patch });
 
 let settings;
-const translators = new Map();
-
-async function getTranslator(from, to, sure) {
-  const key = `${from}>${to}`;
-  if (translators.has(key)) return translators.get(key);
-  if (!('Translator' in self)) {
-    setState({ error: 'This browser has no built-in translator. Use Google Chrome 138 or newer.' });
-    translators.set(key, null);
-    return null;
+let retryAt = 0;
+/** Gets the translation in the background. Subtitles stay in the original language until it is ready. */
+async function prepareTranslation(from, to) {
+  if (Date.now() < retryAt) return;
+  retryAt = Infinity; // one at a time
+  try {
+    setState({ error: '', note: `Downloading the ${languageName(to)} translation…` });
+    await load(from, to);
+    setState({ note: `${languageName(to)} translation is ready.` });
+    retryAt = 0;
+  } catch (e) {
+    console.warn(e);
+    setState({ error: e.message, note: '' });
+    retryAt = Date.now() + 30000;
   }
-  const options = { sourceLanguage: from, targetLanguage: to };
-  let availability = 'unavailable';
-  try { availability = await Translator.availability(options); } catch { /* unknown language code */ }
-  if (availability !== 'available' && !sure) return null; // do not bother anyone over a guess
-  let translator = null;
-  if (availability === 'available') {
-    translator = await Translator.create(options);
-  } else if (availability === 'unavailable') {
-    setState({ error: `Chrome cannot translate ${languageName(from)} to ${languageName(to)} on this computer.` });
-  } else {
-    // The download needs a click, so the popup offers a button for it.
-    setState({ needsPack: { from, to } });
-  }
-  translators.set(key, translator);
-  return translator;
 }
 
 // Translations run in order, so an early guess never overwrites the final text.
@@ -37,10 +28,15 @@ function onCaption({ id, text, language, sure, final, ms, late }) {
   chain = chain.then(async () => {
     const to = settings.target;
     let translated = null;
+    let translateMs;
     if (to && language !== to) {
-      try { translated = await (await getTranslator(language, to, sure))?.translate(text) ?? null; } catch (e) { console.warn('Translation failed', e); }
+      if (isReady(language, to)) {
+        const began = performance.now();
+        try { translated = await translate(text, language, to); } catch (e) { console.warn('Translation failed', e); }
+        translateMs = Math.round(performance.now() - began);
+      } else if (sure) prepareTranslation(language, to);
     }
-    send({ type: 'caption', caption: { id, text, translated, language, final, ms, late } });
+    send({ type: 'caption', caption: { id, text, translated, language, final, ms, late, translateMs } });
   });
 }
 
@@ -72,6 +68,8 @@ async function start(streamId) {
   await listener.audioWorklet.addModule('pcm-worklet.js');
   const node = new AudioWorkletNode(listener, 'pcm', { numberOfOutputs: 0 });
   await loaded;
+  const from = settings.spoken === 'auto' ? 'en' : settings.spoken; // most likely, so have it ready
+  if (settings.target && settings.target !== from && !isReady(from, settings.target)) prepareTranslation(from, settings.target);
   toEngine({ type: 'start', settings });
   node.port.onmessage = ({ data }) => toEngine({ type: 'audio', frame: data }, [data.buffer]);
   listener.createMediaStreamSource(stream).connect(node);
@@ -89,5 +87,4 @@ chrome.runtime.onMessage.addListener((message, _sender, reply) => {
     settings = message.settings;
     toEngine({ type: reload ? 'start' : 'settings', settings });
   }
-  if (message.type === 'pack-ready') translators.clear();
 });

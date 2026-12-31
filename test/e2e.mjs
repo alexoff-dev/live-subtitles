@@ -23,7 +23,7 @@ try {
   const sw = ctx.serviceWorkers()[0] ?? await ctx.waitForEvent('serviceworker');
   await sw.evaluate((s) => { self.log = []; chrome.runtime.onMessage.addListener((m) => { if (m.target === 'background') self.log.push([Date.now(), m]); }); return chrome.storage.local.set({ settings: s }); }, JSON.parse(extra));
   const page = ctx.pages()[0];
-  await page.goto(`http://localhost:${server.address().port}/${process.env.FRAME ? 'frame.html' : `page.html?v=${video}`}`);
+  await page.goto(`http://localhost:${server.address().port}/${process.env.FRAME ? 'frame.html' : `${process.env.PAGE ?? "page"}.html?v=${video}`}`);
   await page.bringToFront();
   // The popup is not visible to Playwright, so it is driven with the mouse like a person would.
   execSync('xdotool mousemove 500 715 click 1; sleep 0.5; xdotool key alt+shift+s');
@@ -39,7 +39,7 @@ try {
       if (!/Loading/.test(m.patch?.status)) console.log(((t - t0) / 1000).toFixed(1), JSON.stringify(m.patch ?? m.caption ?? m).slice(0, 260));
       if (m.type === 'caption' && captions === 1 && process.env.RELOAD) { console.log('reloading'); await page.reload(); }
       if (m.type === 'caption' && ++captions === 3) {
-        if (process.env.FULL) { const f = page.frames().at(-1); await f.evaluate(() => { document.onclick = () => document.querySelector('video').requestFullscreen(); }); execSync('xdotool mousemove 500 250 click 1'); await new Promise((r) => setTimeout(r, 6000)); console.log('fullscreen', await f.evaluate(() => !!document.fullscreenElement)); }
+        if (process.env.FULL) { const f = page.frames().at(-1); await f.evaluate(() => { document.onclick = () => { const v = document.querySelector('video'); v.requestFullscreen(); setTimeout(() => v.play(), 500); } }); execSync('xdotool mousemove 500 250 click 1'); await new Promise((r) => setTimeout(r, 6000)); console.log('fullscreen', await f.evaluate(() => !!document.fullscreenElement)); }
         execSync(`import -window root ${shots}/${process.env.NAME ?? 'overlay'}.png`);
       }
     }
