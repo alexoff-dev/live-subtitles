@@ -1,3 +1,13 @@
+/** 'pi' for Linux on an ARM chip, such as a Raspberry Pi. The person can change it. */
+async function guessDevice() {
+  const { os, arch } = await chrome.runtime.getPlatformInfo();
+  return os === 'linux' && /^(arm|aarch)/.test(arch) ? 'pi' : 'pc';
+}
+export async function getSettings() {
+  const { settings } = await chrome.storage.local.get('settings');
+  return { ...DEFAULTS, device: settings?.device ?? await guessDevice(), ...settings };
+}
+
 export const DEFAULTS = {
   spoken: 'auto',
   target: 'bg',        // '' = no translation

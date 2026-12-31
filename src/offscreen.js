@@ -24,7 +24,9 @@ async function prepareTranslation(from, to) {
 
 // Translations run in order, so an early guess never overwrites the final text.
 let chain = Promise.resolve();
+let lastLanguage;
 function onCaption({ id, text, language, sure, final, ms, late }) {
+  if (sure && language !== lastLanguage) send({ type: 'language', language: lastLanguage = language });
   chain = chain.then(async () => {
     const to = settings.target;
     let translated = null;
@@ -83,7 +85,7 @@ chrome.runtime.onMessage.addListener((message, _sender, reply) => {
     return true;
   }
   if (message.type === 'settings') {
-    const reload = message.settings.model !== settings.model;
+    const reload = message.settings.model !== settings.model || message.settings.device !== settings.device;
     settings = message.settings;
     toEngine({ type: reload ? 'start' : 'settings', settings });
   }

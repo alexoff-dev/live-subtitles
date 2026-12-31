@@ -10,8 +10,8 @@ const SILENCE = frames(500);
 const SHORT = frames(1200);        // a very short phrase waits longer for the rest of its sentence,
 const SHORT_SILENCE = frames(900); // because speech models do badly on single words
 const MIN_SPEECH = frames(200);
-const MAX = frames(8000);
-const CUT_WINDOW = frames(2500);
+const MAX = frames(6000);
+const CUT_WINDOW = frames(2000);
 
 export class Segmenter {
   #id = 0;

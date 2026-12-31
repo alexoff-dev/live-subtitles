@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Live Subtitles",
   "description": "Live subtitles for any video tab, made from its sound on your own computer, with translation to Bulgarian.",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "minimum_chrome_version": "138",
   "permissions": ["activeTab", "tabCapture", "offscreen", "scripting", "storage"],
   "host_permissions": ["https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/*"],

@@ -1,4 +1,4 @@
-import { DEFAULTS } from './shared.js';
+import { getSettings } from './shared.js';
 
 const IDLE = { running: false, tabId: null, status: '', note: '', error: '' };
 const getState = async () => ({ ...IDLE, ...(await chrome.storage.session.get('state')).state });
@@ -7,7 +7,6 @@ let writes = Promise.resolve();
 const setState = (patch) => (writes = writes.then(async () => {
   await chrome.storage.session.set({ state: { ...(await getState()), ...patch } });
 }));
-const getSettings = async () => ({ ...DEFAULTS, ...(await chrome.storage.local.get('settings')).settings });
 
 async function toTab(tabId, message) {
   if (tabId == null) return;
@@ -45,7 +44,7 @@ async function start(tabId) {
       justification: 'Listen to the sound of the tab to make subtitles.',
     });
     const streamId = await chrome.tabCapture.getMediaStreamId({ targetTabId: tabId });
-    const reply = await chrome.runtime.sendMessage({ target: 'offscreen', type: 'start', streamId, settings: await getSettings() });
+    const reply = await chrome.runtime.sendMessage({ target: 'offscreen', type: 'start', streamId, settings: { ...await getSettings(), ...await chrome.storage.local.get('lastLanguage') } });
     if (reply?.error) throw new Error(reply.error);
   } catch (e) {
     await stop({ error: e.message });
@@ -72,6 +71,7 @@ async function handle(message) {
       if (note) await toTab((await getState()).tabId, { type: 'status', text: note });
       return;
     }
+    case 'language': return chrome.storage.local.set({ lastLanguage: message.language });
     case 'caption': return toTab((await getState()).tabId, message.caption && { type: 'caption', caption: message.caption });
     case 'ended': return stop({ error: message.error ?? '' });
   }

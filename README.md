@@ -8,7 +8,7 @@ A free Chrome extension that listens to the video in your tab, writes live subti
 
 ## Install
 
-You need Google Chrome 138 or newer on Windows, Mac or Linux. Phones do not work, because Chrome there has no extensions.
+You need Google Chrome 138 or newer or Chromium on Windows, Mac or Linux, including a Raspberry Pi. Phones do not work, because Chrome there has no extensions.
 
 1. Download `live-subtitles.zip` from [this link](https://github.com/alexoff-dev/live-subtitles/raw/main/download/live-subtitles.zip).
 2. Unzip it into a folder you will keep. Chrome reads the extension from there every time.
@@ -22,16 +22,17 @@ To update, replace the files in that folder with the new ones and press the relo
 
 1. Open a video and play it.
 2. Click the green Live Subtitles button, or press Alt+Shift+S, then **Start subtitles**.
-3. The first start downloads the speech model (about 140 MB, or about 270 MB with a graphics card) and the translation (about 25 MB for English to Bulgarian). Later starts take seconds.
+3. The first start downloads the speech model (about 110 MB) and the translation (about 25 MB for English to Bulgarian). Later starts take seconds.
 
 Drag the subtitles up or down to move them. Click the button again to stop.
 
 **Tips**
 
+- **Computer** is chosen for you: PC or Mac, or Raspberry Pi. The Raspberry Pi setup is lighter and starts sooner. Keep **Accuracy** on Faster there.
 - Turn on **Keep previous phrase** to see the last two phrases at once.
-- Choose the video language instead of "Detect automatically" when you know it. It is faster and more reliable, and choosing English makes the download much smaller.
+- Choose the video language instead of "Detect automatically" when you know it. It is faster and more reliable.
 - **Better** accuracy uses a larger model (about 250 MB, or 590 MB with a graphics card). Use it on a computer with a good graphics card.
-- For other video languages, another translation file downloads by itself. Until it is ready, the subtitles stay in the original language.
+- For video languages other than English, a larger speech model (77 MB, or 206 MB with a graphics card) and another translation file download by themselves. Until it is ready, the subtitles stay in the original language.
 
 ## Speed
 
@@ -40,9 +41,9 @@ Time from the end of a phrase to its subtitle, measured with **Faster** accuracy
 | Video language | Typical delay |
 | --- | --- |
 | English | 0.2 to 1.5 seconds |
-| French | 2 to 3.5 seconds |
+| French | 1.5 to 2.5 seconds |
 
-The first phrase takes longer. For English, an early version of the line also appears while the person is still talking. Translating a line to Bulgarian adds less than 0.2 seconds, except for the first line. Speed on a graphics card has not been measured yet.
+The first subtitle appears about 3 to 5 seconds after you press Start, once the models are downloaded. If a computer falls behind, the extension switches to a quicker model by itself. For English, an early version of the line also appears while the person is still talking. Translating a line to Bulgarian adds less than 0.2 seconds, except for the first line. Speed on a graphics card and on a Raspberry Pi has not been measured yet.
 
 ## Limits
 
@@ -62,4 +63,4 @@ npm test
 
 `test/run.sh <video.webm> [seconds] [settings JSON]` runs the extension in a real Chrome on Linux. Put the video in `test/`.
 
-Speech models, downloaded from Hugging Face on first use: [Moonshine base](https://huggingface.co/onnx-community/moonshine-base-ONNX) for English, [Whisper](https://huggingface.co/onnx-community/whisper-base) for other languages, and [Silero VAD](https://huggingface.co/onnx-community/silero-vad) to find speech. Translation uses Mozilla's [Firefox translation models](https://github.com/mozilla/translations) and the [Bergamot translator](https://github.com/browsermt/bergamot-translator) (MPL-2.0). The speech models run with [Transformers.js](https://github.com/huggingface/transformers.js) and [ONNX Runtime](https://github.com/microsoft/onnxruntime).
+Speech models, downloaded from Hugging Face on first use: [Moonshine base](https://huggingface.co/onnx-community/moonshine-base-ONNX) for English, [Whisper](https://huggingface.co/onnx-community/whisper-base) for other languages and for detecting the language, and [Silero VAD](https://huggingface.co/onnx-community/silero-vad) to find speech. Translation uses Mozilla's [Firefox translation models](https://github.com/mozilla/translations) and the [Bergamot translator](https://github.com/browsermt/bergamot-translator) (MPL-2.0). The speech models run with [Transformers.js](https://github.com/huggingface/transformers.js) and [ONNX Runtime](https://github.com/microsoft/onnxruntime).

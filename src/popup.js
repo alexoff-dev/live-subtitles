@@ -1,10 +1,10 @@
-import { DEFAULTS, LANGUAGES } from './shared.js';
+import { getSettings, LANGUAGES } from './shared.js';
 
 const $ = (id) => document.getElementById(id);
 const send = (message) => chrome.runtime.sendMessage({ target: 'background', ...message });
 const show = (el, text) => { el.textContent = text; el.hidden = !text; };
 
-const settings = { ...DEFAULTS, ...(await chrome.storage.local.get('settings')).settings };
+const settings = await getSettings();
 const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
 
 const names = Object.entries(LANGUAGES);
@@ -12,7 +12,7 @@ $('spoken').append(new Option('Detect automatically', 'auto'), ...names.map(([co
 $('target').append(new Option('Do not translate', ''), new Option('Bulgarian', 'bg'),
   ...names.filter(([code]) => code !== 'bg').map(([code, name]) => new Option(name, code)));
 
-for (const id of ['spoken', 'target', 'model', 'fontSize', 'showOriginal', 'keepPrevious']) {
+for (const id of ['spoken', 'target', 'device', 'model', 'fontSize', 'showOriginal', 'keepPrevious']) {
   const input = $(id);
   const key = input.type === 'checkbox' ? 'checked' : 'value';
   input[key] = settings[id];

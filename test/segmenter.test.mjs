@@ -20,10 +20,10 @@ test('a short phrase waits for the rest of its sentence', () => {
 test('a click is ignored', () => { const s = new Segmenter(); feed(s, 2, 0.9); assert.deepEqual(feed(s, 40, 0), []); });
 test('long speech is cut at the quietest moment with nothing lost', () => {
   const s = new Segmenter();
-  const out = feed(s, 1000, (i) => (i % 230 === 229 ? 0.4 : 0.95));
+  const out = feed(s, 1000, (i) => (i % 170 === 169 ? 0.4 : 0.95));
   out.push({ frames: s.current.frames });
   assert.ok(out.length >= 4);
-  assert.ok(out.every((p) => p.frames.length <= 250));
+  assert.ok(out.every((p) => p.frames.length <= 188));
   const all = out.flatMap((p) => p.frames.map((f) => f[0]));
   assert.deepEqual(all, Array.from({ length: 1000 }, (_, i) => i));
 });
