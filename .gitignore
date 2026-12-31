@@ -1,6 +1,6 @@
 node_modules/
 dist/
-*.zip
+/*.zip
 test/*.webm
 test/*.wav
 test/*.mp3

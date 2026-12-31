@@ -10,7 +10,7 @@ A free Chrome extension that listens to the video in your tab, writes live subti
 
 You need Google Chrome 138 or newer on Windows, Mac or Linux. Phones do not work, because Chrome there has no extensions.
 
-1. Download `live-subtitles.zip` from the [latest release](https://github.com/alexoff-dev/live-subtitles/releases/latest).
+1. Download `live-subtitles.zip` from [this link](https://github.com/alexoff-dev/live-subtitles/raw/main/download/live-subtitles.zip).
 2. Unzip it into a folder you will keep. Chrome reads the extension from there every time.
 3. Open `chrome://extensions` and turn on **Developer mode** (top right).
 4. Click **Load unpacked** and choose the `live-subtitles` folder that has `manifest.json` in it.
