@@ -1,0 +1,19 @@
+{
+  "name": "live-subtitles",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Chrome extension: live subtitles for any video tab, translated to Bulgarian.",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test test/segmenter.test.mjs"
+  },
+  "dependencies": {
+    "@huggingface/transformers": "4.4.0",
+    "onnxruntime-web": "1.31.1"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "playwright-core": "1.66.1"
+  }
+}

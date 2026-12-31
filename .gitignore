@@ -1,0 +1,6 @@
+node_modules/
+dist/
+*.zip
+test/*.webm
+test/*.wav
+test/*.mp3

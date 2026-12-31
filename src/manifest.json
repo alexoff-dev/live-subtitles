@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "Live Subtitles",
+  "description": "Live subtitles for any video tab, made from its sound on your own computer, with translation to Bulgarian.",
+  "version": "0.1.0",
+  "minimum_chrome_version": "138",
+  "permissions": ["activeTab", "tabCapture", "offscreen", "scripting", "storage"],
+  "background": { "service_worker": "background.js", "type": "module" },
+  "action": { "default_popup": "popup.html", "default_title": "Live Subtitles", "default_icon": { "16": "icon16.png", "48": "icon48.png", "128": "icon128.png" } },
+  "icons": { "16": "icon16.png", "48": "icon48.png", "128": "icon128.png" },
+  "commands": { "_execute_action": { "suggested_key": { "default": "Alt+Shift+S" } } },
+  "content_security_policy": { "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'" }
+}

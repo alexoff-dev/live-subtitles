@@ -1,0 +1,63 @@
+# Live Subtitles
+
+A free Chrome extension that listens to the video in your tab, writes live subtitles over it, and translates them to Bulgarian or another language.
+
+- Works on YouTube and most other sites, in fullscreen, and in players embedded from another site.
+- Speech is recognised on your own computer. The sound is never uploaded, and there is no account or time limit.
+- Translation uses the translator built into Chrome, which also runs on your computer.
+
+## Install
+
+You need Google Chrome 138 or newer on Windows, Mac or Linux. Phones do not work, because Chrome there has no extensions.
+
+1. Download `live-subtitles.zip` from the [latest release](https://github.com/alexoff-dev/live-subtitles/releases/latest).
+2. Unzip it into a folder you will keep. Chrome reads the extension from there every time.
+3. Open `chrome://extensions` and turn on **Developer mode** (top right).
+4. Click **Load unpacked** and choose the unzipped folder.
+5. Click the puzzle icon in the toolbar and pin **Live Subtitles**.
+
+To update, replace the files in that folder with the new ones and press the reload arrow on `chrome://extensions`.
+
+## Use
+
+1. Open a video and play it.
+2. Click the green Live Subtitles button, or press Alt+Shift+S, then **Start subtitles**.
+3. The first start downloads the speech model (about 140 MB, or about 270 MB with a graphics card) and the translation pack. Later starts take seconds.
+
+Drag the subtitles up or down to move them. Click the button again to stop.
+
+**Tips**
+
+- Choose the video language instead of "Detect automatically" when you know it. It is faster and more reliable, and choosing English makes the download much smaller.
+- **Better** accuracy uses a larger model (about 250 MB, or 590 MB with a graphics card). Use it on a computer with a good graphics card.
+- If a video is in a language that needs another translation pack, the extension tells you. Open its button and click the blue download button.
+
+## Speed
+
+Time from the end of a phrase to its subtitle, measured with **Faster** accuracy in Chrome on a 4-core cloud machine with no graphics card:
+
+| Video language | Typical delay |
+| --- | --- |
+| English | 0.2 to 1.5 seconds |
+| French | 2 to 3.5 seconds |
+
+The first phrase takes longer. For English, an early version of the line also appears while the person is still talking. Speed on a graphics card has not been measured yet.
+
+## Limits
+
+- Expect mistakes, mostly with loud music, several people talking at once, and names.
+- Some paid services protect their sound, so there may be nothing to hear.
+- Mute the computer, not the player: a muted player gives the extension silence.
+- If the tab moves to another site, press Start again.
+
+## Build it yourself
+
+```sh
+npm install
+npm run build   # makes the dist folder, which you can load in Chrome
+npm test
+```
+
+`test/run.sh <video.webm> [seconds] [settings JSON]` runs the extension in a real Chrome on Linux. Put the video in `test/`.
+
+Speech models, downloaded from Hugging Face on first use: [Moonshine base](https://huggingface.co/onnx-community/moonshine-base-ONNX) for English, [Whisper](https://huggingface.co/onnx-community/whisper-base) for other languages, and [Silero VAD](https://huggingface.co/onnx-community/silero-vad) to find speech. They run with [Transformers.js](https://github.com/huggingface/transformers.js) and [ONNX Runtime](https://github.com/microsoft/onnxruntime).
