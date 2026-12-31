@@ -13,7 +13,7 @@ You need Google Chrome 138 or newer on Windows, Mac or Linux. Phones do not work
 1. Download `live-subtitles.zip` from the [latest release](https://github.com/alexoff-dev/live-subtitles/releases/latest).
 2. Unzip it into a folder you will keep. Chrome reads the extension from there every time.
 3. Open `chrome://extensions` and turn on **Developer mode** (top right).
-4. Click **Load unpacked** and choose the unzipped folder.
+4. Click **Load unpacked** and choose the `live-subtitles` folder that has `manifest.json` in it.
 5. Click the puzzle icon in the toolbar and pin **Live Subtitles**.
 
 To update, replace the files in that folder with the new ones and press the reload arrow on `chrome://extensions`.
